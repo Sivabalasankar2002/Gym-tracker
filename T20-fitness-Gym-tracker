@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>T20 War Fitness</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            padding: 20px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .alert-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .alert-content {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .alert-list {
+            list-style: none;
+            padding: 0;
+            text-align: left;
+            margin-top: 12px;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100">
+
+    <div class="container py-8">
+        <div class="bg-white p-6 rounded-xl shadow-lg">
+
+            <!-- Title and Info -->
+            <h1 class="text-3xl font-bold text-center text-gray-800 mb-2">T20 War Fitness</h1>
+            <p class="text-center text-gray-600 mb-6">Track attendance and payments with this offline tool.</p>
+            <div id="auth-info" class="text-sm text-gray-500 mb-4 text-center">Using Local Storage</div>
+
+            <!-- Message Box -->
+            <div id="message-box" class="hidden bg-blue-100 border border-blue-400 text-blue-700 px-4 py-3 rounded-xl relative mb-4" role="alert">
+                <span id="message-text" class="block sm:inline"></span>
+                <span class="absolute top-0 bottom-0 right-0 px-4 py-3 cursor-pointer" onclick="document.getElementById('message-box').classList.add('hidden')">
+                    <svg class="fill-current h-6 w-6 text-blue-500" role="button" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                        <title>Close</title>
+                        <path d="M14.348 14.849a1.2 1.2 0 0 1-1.697 0L10 11.819l-2.651 3.029a1.2 1.2 0 1 1-1.697-1.697l2.758-3.15-2.759-3.152a1.2 1.2 0 1 1 1.697-1.697L10 8.183l2.651-3.029a1.2 1.2 0 1 1 1.697 1.697l-2.758 3.152 2.758 3.15a1.2 1.2 0 0 1 0 1.698z" />
+                    </svg>
+                </span>
+            </div>
+
+            <!-- Main Menu Page -->
+            <div id="page-home" class="page">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-4 text-center">Main Menu</h2>
+                <div class="flex flex-col space-y-4">
+                    <button class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-4 rounded-xl shadow-md transition duration-300" onclick="showPage('attendance')">
+                        Attendance Tracker
+                    </button>
+                    <button class="bg-green-500 hover:bg-green-600 text-white font-bold py-4 rounded-xl shadow-md transition duration-300" onclick="showPage('fees')">
+                        Fees Tracker
+                    </button>
+                </div>
+            </div>
+
+            <!-- Attendance Page -->
+            <div id="page-attendance" class="page hidden">
+                <div class="flex justify-start mb-4">
+                    <button class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-xl transition duration-300" onclick="showPage('home')">
+                        &larr; Back
+                    </button>
+                </div>
+                <h2 class="text-2xl font-semibold text-gray-800 mb-4 text-center">Attendance</h2>
+                <div id="member-list" class="space-y-4 mb-8"></div>
+
+                <!-- Attendance History -->
+                <h2 class="text-xl font-semibold text-gray-800 mb-4 text-center">Attendance History</h2>
+                <div class="overflow-x-auto rounded-xl">
+                    <table class="min-w-full bg-gray-50 rounded-xl">
+                        <thead>
+                            <tr class="bg-gray-200">
+                                <th class="py-2 px-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                                <th class="py-2 px-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Member</th>
+                                <th class="py-2 px-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">In Time</th>
+                                <th class="py-2 px-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Out Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendance-history-table-body" class="bg-white divide-y divide-gray-200">
+                            <!-- Attendance history will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Fees Page -->
+            <div id="page-fees" class="page hidden">
+                <div class="flex justify-start mb-4">
+                    <button class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-xl transition duration-300" onclick="showPage('home')">
+                        &larr; Back
+                    </button>
+                </div>
+                <h2 class="text-2xl font-semibold text-gray-800 mb-4 text-center">Fees Tracker</h2>
+                <div id="fees-list" class="space-y-4 mb-8"></div>
+
+                <!-- Fees History -->
+                <h2 class="text-xl font-semibold text-gray-800 mb-4 text-center">Fees History</h2>
+                <div class="overflow-x-auto rounded-xl">
+                    <table class="min-w-full bg-gray-50 rounded-xl">
+                        <thead>
+                            <tr class="bg-gray-200">
+                                <th class="py-2 px-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                                <th class="py-2 px-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Member</th>
+                                <th class="py-2 px-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fee Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fees-history-table-body" class="bg-white divide-y divide-gray-200">
+                            <!-- Fees history will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Custom Alert Modal -->
+            <div id="pending-alert-modal" class="alert-modal hidden">
+                <div class="alert-content">
+                    <h3 class="text-xl font-bold text-red-600 mb-4">Fee Payments Due!</h3>
+                    <p class="text-gray-700">The following members have pending fees:</p>
+                    <ul id="pending-list" class="alert-list"></ul>
+                    <button class="mt-6 bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded-xl transition duration-300" onclick="document.getElementById('pending-alert-modal').classList.add('hidden')">
+                        Close
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Constants
+        const members = ['Sivabala', 'Rajesh', 'Ram', 'selva na', 'Eve'];
+        const attendanceKey = 'gym_attendance_logs';
+        const feesKey = 'gym_fee_logs';
+        const lastPaymentDateKey = 'gym_last_payment_dates';
+
+        // DOM elements
+        const memberListEl = document.getElementById('member-list');
+        const feesListEl = document.getElementById('fees-list');
+        const attendanceHistoryTableBodyEl = document.getElementById('attendance-history-table-body');
+        const feesHistoryTableBodyEl = document.getElementById('fees-history-table-body');
+        const messageBoxEl = document.getElementById('message-box');
+        const messageTextEl = document.getElementById('message-text');
+        const pendingAlertModalEl = document.getElementById('pending-alert-modal');
+        const pendingListEl = document.getElementById('pending-list');
+
+        // Page navigation function
+        function showPage(pageId) {
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(page => page.classList.add('hidden'));
+            document.getElementById(page-${pageId}).classList.remove('hidden');
+
+            if (pageId === 'attendance') {
+                renderMembers();
+                updateTodayUI();
+                fetchHistory('attendance');
+            } else if (pageId === 'fees') {
+                renderFeesTracker();
+                fetchHistory('fees');
+                checkPendingFees();
+            }
+        }
+
+        // Show a temporary message
+        function showMessage(message) {
+            messageTextEl.textContent = message;
+            messageBoxEl.classList.remove('hidden');
+            setTimeout(() => {
+                messageBoxEl.classList.add('hidden');
+            }, 5000);
+        }
+
+        // Format a date object to a readable string
+        function formatDate(date) {
+            const d = new Date(date);
+            return d.toLocaleString('en-US', {
+                month: 'short',
+                day: 'numeric'
+            });
+        }
+
+        // Get a timestamp string
+        function getTimestamp() {
+            const now = new Date();
+            return now.toLocaleTimeString('en-US', {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        // Get today's date in YYYY-MM-DD format
+        function getTodayDateString() {
+            const today = new Date();
+            return ${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')};
+        }
+
+        // Get data from localStorage
+        function getLogs(key) {
+            const logs = localStorage.getItem(key);
+            return logs ? JSON.parse(logs) : {};
+        }
+
+        // Save data to localStorage
+        function saveLogs(key, logs) {
+            localStorage.setItem(key, JSON.stringify(logs));
+        }
+
+        // Render member list and attach listeners
+        function renderMembers() {
+            memberListEl.innerHTML = '';
+            members.forEach(member => {
+                const memberCard = document.createElement('div');
+                memberCard.className = 'bg-gray-50 p-4 rounded-xl shadow-sm flex flex-col sm:flex-row items-center justify-between';
+                memberCard.innerHTML = `
+                    <div class="font-medium text-gray-800 text-lg mb-2 sm:mb-0">${member}</div>
+                    <div class="flex items-center space-x-4">
+                        <div class="text-sm">
+                            <span class="font-semibold text-gray-600">IN:</span>
+                            <span id="in-${member.toLowerCase().replace(' ', '-')}" class="text-green-600">--:--</span>
+                        </div>
+                        <div class="text-sm">
+                            <span class="font-semibold text-gray-600">OUT:</span>
+                            <span id="out-${member.toLowerCase().replace(' ', '-')}" class="text-red-600">--:--</span>
+                        </div>
+                        <button id="checkin-${member.toLowerCase().replace(' ', '-')}" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-xl transition duration-300">
+                            Check In
+                        </button>
+                        <button id="checkout-${member.toLowerCase().replace(' ', '-')}" class="bg-gray-400 hover:bg-gray-500 text-white font-bold py-2 px-4 rounded-xl transition duration-300">
+                            Check Out
+                        </button>
+                    </div>
+                `;
+                memberListEl.appendChild(memberCard);
+
+                memberCard.querySelector(#checkin-${member.toLowerCase().replace(' ', '-')}).addEventListener('click', () => handleAction(member, 'in'));
+                memberCard.querySelector(#checkout-${member.toLowerCase().replace(' ', '-')}).addEventListener('click', () => handleAction(member, 'out'));
+            });
+        }
+
+        // Update the display for today's check-ins/outs
+        function updateTodayUI() {
+            const todayDate = getTodayDateString();
+            const attendanceLogs = getLogs(attendanceKey);
+            const todayLog = attendanceLogs[todayDate] || {};
+
+            members.forEach(member => {
+                const memberData = todayLog[member];
+                const inTimeEl = document.getElementById(in-${member.toLowerCase().replace(' ', '-')});
+                const outTimeEl = document.getElementById(out-${member.toLowerCase().replace(' ', '-')});
+
+                if (memberData) {
+                    inTimeEl.textContent = memberData.in || '--:--';
+                    outTimeEl.textContent = memberData.out || '--:--';
+                } else {
+                    inTimeEl.textContent = '--:--';
+                    outTimeEl.textContent = '--:--';
+                }
+            });
+        }
+
+        // Handle check-in/out action
+        function handleAction(member, type) {
+            const todayDate = getTodayDateString();
+            const time = getTimestamp();
+            const attendanceLogs = getLogs(attendanceKey);
+
+            if (!attendanceLogs[todayDate]) {
+                attendanceLogs[todayDate] = {};
+            }
+            if (!attendanceLogs[todayDate][member]) {
+                attendanceLogs[todayDate][member] = {};
+            }
+
+            attendanceLogs[todayDate][member][type] = time;
+            saveLogs(attendanceKey, attendanceLogs);
+
+            showMessage(${member} successfully checked ${type} at ${time}.);
+            updateTodayUI();
+            fetchHistory('attendance'); // Refresh history
+        }
+
+        // Render fees tracker UI
+        function renderFeesTracker() {
+            feesListEl.innerHTML = '';
+            const lastPaymentDates = getLogs(lastPaymentDateKey);
+            const today = getTodayDateString();
+
+            members.forEach(member => {
+                const isPending = isFeePending(member, lastPaymentDates);
+                const feesCard = document.createElement('div');
+                feesCard.className = bg-gray-50 p-4 rounded-xl shadow-sm flex flex-col sm:flex-row items-center justify-between;
+                feesCard.innerHTML = `
+                    <div class="font-medium text-gray-800 text-lg mb-2 sm:mb-0">${member}
+                        ${isPending ? '<span class="ml-2 px-2 py-1 bg-red-500 text-white text-xs font-bold rounded-full">PENDING</span>' : ''}
+                    </div>
+                    <div class="flex flex-col sm:flex-row items-center space-y-2 sm:space-y-0 sm:space-x-4 mt-2 sm:mt-0">
+                        <input type="number" id="fee-amount-${member.toLowerCase().replace(' ', '-')}" placeholder="Amount" class="w-24 px-2 py-1 border rounded-lg text-sm text-center" />
+                        <input type="date" id="fee-date-${member.toLowerCase().replace(' ', '-')}" value="${today}" class="w-36 px-2 py-1 border rounded-lg text-sm" />
+                        <button id="add-fee-${member.toLowerCase().replace(' ', '-')}" class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded-xl transition duration-300">
+                            Record Payment
+                        </button>
+                    </div>
+                `;
+                feesListEl.appendChild(feesCard);
+
+                feesCard.querySelector(#add-fee-${member.toLowerCase().replace(' ', '-')}).addEventListener('click', () => handlePayment(member));
+            });
+        }
+
+        // Check if a member's fee is pending
+        function isFeePending(member, lastPaymentDates) {
+            const lastPayment = lastPaymentDates[member];
+            if (!lastPayment) return true; // No payment ever recorded
+            
+            const lastPaymentDate = new Date(lastPayment);
+            const today = new Date();
+            const timeDiff = today.getTime() - lastPaymentDate.getTime();
+            const dayDiff = timeDiff / (1000 * 3600 * 24);
+
+            return dayDiff >= 30;
+        }
+
+        // Check for pending fees and show alert
+        function checkPendingFees() {
+            const lastPaymentDates = getLogs(lastPaymentDateKey);
+            const pendingMembers = members.filter(member => isFeePending(member, lastPaymentDates));
+            
+            pendingListEl.innerHTML = '';
+            if (pendingMembers.length > 0) {
+                pendingMembers.forEach(member => {
+                    const li = document.createElement('li');
+                    li.className = 'py-1 text-gray-800';
+                    li.textContent = • ${member};
+                    pendingListEl.appendChild(li);
+                });
+                pendingAlertModalEl.classList.remove('hidden');
+            } else {
+                pendingAlertModalEl.classList.add('hidden');
+            }
+
+            renderFeesTracker(); // Re-render to show red borders
+        }
+
+        // Handle payment action
+        function handlePayment(member) {
+            const amountInput = document.getElementById(fee-amount-${member.toLowerCase().replace(' ', '-')});
+            const dateInput = document.getElementById(fee-date-${member.toLowerCase().replace(' ', '-')});
+            const amount = parseFloat(amountInput.value);
+            const paymentDate = dateInput.value;
+
+            if (isNaN(amount) || amount <= 0) {
+                showMessage("Please enter a valid fee amount.");
+                return;
+            }
+            if (!paymentDate) {
+                showMessage("Please select a valid date.");
+                return;
+            }
+
+            const feesLogs = getLogs(feesKey);
+            const lastPaymentDates = getLogs(lastPaymentDateKey);
+
+            if (!feesLogs[paymentDate]) {
+                feesLogs[paymentDate] = {};
+            }
+            if (!feesLogs[paymentDate][member]) {
+                feesLogs[paymentDate][member] = [];
+            }
+
+            feesLogs[paymentDate][member].push({
+                amount: amount,
+                time: getTimestamp()
+            });
+            saveLogs(feesKey, feesLogs);
+
+            // Update last payment date only if the new date is more recent
+            if (!lastPaymentDates[member] || new Date(paymentDate) > new Date(lastPaymentDates[member])) {
+                lastPaymentDates[member] = paymentDate;
+                saveLogs(lastPaymentDateKey, lastPaymentDates);
+            }
+
+            showMessage(₹${amount} payment for ${member} on ${paymentDate} recorded.);
+            amountInput.value = '';
+            dateInput.value = getTodayDateString();
+            fetchHistory('fees'); // Update UI immediately
+            checkPendingFees();
+        }
+
+        // Fetch and display history based on type
+        function fetchHistory(type) {
+            if (type === 'attendance') {
+                attendanceHistoryTableBodyEl.innerHTML = '';
+                const attendanceLogs = getLogs(attendanceKey);
+                
+                // Get and sort all dates with logs
+                const loggedDates = Object.keys(attendanceLogs).sort((a, b) => new Date(b) - new Date(a));
+
+                loggedDates.forEach(dateString => {
+                    const dailyLog = attendanceLogs[dateString];
+                    const dateObj = new Date(dateString);
+                    
+                    // Get and sort all members with logs for this date
+                    const loggedMembers = Object.keys(dailyLog).sort();
+                    
+                    loggedMembers.forEach(member => {
+                        const memberData = dailyLog[member];
+                        const inTime = memberData?.in || '--:--';
+                        const outTime = memberData?.out || '--:--';
+
+                        if (inTime !== '--:--' || outTime !== '--:--') {
+                            const row = document.createElement('tr');
+                            row.className = 'hover:bg-gray-100 transition-colors duration-200';
+                            row.innerHTML = `
+                                <td class="py-2 px-4 text-sm text-gray-700 whitespace-nowrap">${formatDate(dateObj)}</td>
+                                <td class="py-2 px-4 text-sm text-gray-700 whitespace-nowrap">${member}</td>
+                                <td class="py-2 px-4 text-sm text-gray-700 whitespace-nowrap">${inTime}</td>
+                                <td class="py-2 px-4 text-sm text-gray-700 whitespace-nowrap">${outTime}</td>
+                            `;
+                            attendanceHistoryTableBodyEl.appendChild(row);
+                        }
+                    });
+                });
+            } else if (type === 'fees') {
+                feesHistoryTableBodyEl.innerHTML = '';
+                const feesLogs = getLogs(feesKey);
+                
+                // Get and sort all dates with logs
+                const loggedDates = Object.keys(feesLogs).sort((a, b) => new Date(b) - new Date(a));
+
+                loggedDates.forEach(dateString => {
+                    const dailyPayments = feesLogs[dateString];
+                    const dateObj = new Date(dateString);
+                    
+                    // Get and sort all members with payments on this date
+                    const membersWithPayments = Object.keys(dailyPayments).sort();
+
+                    membersWithPayments.forEach(member => {
+                        const payments = dailyPayments[member];
+                        payments.forEach(payment => {
+                            const row = document.createElement('tr');
+                            row.className = 'hover:bg-gray-100 transition-colors duration-200';
+                            row.innerHTML = `
+                                <td class="py-2 px-4 text-sm text-gray-700 whitespace-nowrap">${formatDate(dateObj)}</td>
+                                <td class="py-2 px-4 text-sm text-gray-700 whitespace-nowrap">${member}</td>
+                                <td class="py-2 px-4 text-sm text-gray-700 whitespace-nowrap">₹${payment.amount}</td>
+                            `;
+                            feesHistoryTableBodyEl.appendChild(row);
+                        });
+                    });
+                });
+            }
+        }
+
+        // Initial setup on page load
+        window.onload = () => {
+            showPage('home'); // Show the main menu on load
+        };
+    </script>
+</body>
+
+</html>
